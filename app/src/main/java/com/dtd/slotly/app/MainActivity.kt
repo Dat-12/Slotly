@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.dtd.slotly.R
 import android.os.Bundle
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -42,19 +43,30 @@ class MainActivity : AppCompatActivity() {
         // Đồng bộ alarm với mốc hiện tại khi mở app (màn cài đặt đổi mốc gọi lại WidgetScheduler.schedule).
         WidgetScheduler.scheduleFromSettings(this)
 
-        checkUpdate()
+        findViewById<LinearLayout>(R.id.row_update).setOnClickListener { checkUpdate(manual = true) }
+        // Tự check 1 lần lúc mở app; bản người dùng đã chọn "Không hiển thị lại" thì bỏ qua.
+        checkUpdate(manual = false)
     }
 
-    /** Hỏi GitHub bản mới; mạng lỗi hoặc đã mới nhất thì không làm phiền. */
-    private fun checkUpdate() {
+    /** Hỏi GitHub bản mới. manual = chạm "Kiểm tra cập nhật": luôn báo kết quả, kể cả đã mới nhất. */
+    private fun checkUpdate(manual: Boolean) {
         lifecycleScope.launch {
-            val release = UpdateChecker.newerRelease(this@MainActivity) ?: return@launch
+            val release = UpdateChecker.newerRelease(this@MainActivity)
             if (isFinishing) return@launch
+            if (release == null) {
+                if (manual) Toast.makeText(this@MainActivity, R.string.update_latest, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val skipped = if (manual) "" else repo.skippedUpdateVersionFlow.first()
+            if (release.tag == skipped) return@launch
             AlertDialog.Builder(this@MainActivity)
                 .setTitle(getString(R.string.update_available_title, release.tag))
                 .setMessage(getString(R.string.update_message, release.current))
                 .setPositiveButton(R.string.update_download) { _, _ ->
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.url)))
+                    Updater.downloadAndInstall(this@MainActivity, release.apkUrl, release.tag)
+                }
+                .setNeutralButton(R.string.update_skip) { _, _ ->
+                    lifecycleScope.launch { repo.setSkippedUpdateVersion(release.tag) }
                 }
                 .setNegativeButton(R.string.update_later, null)
                 .show()

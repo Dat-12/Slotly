@@ -5,4 +5,11 @@
     <string name="update_message">Bạn đang dùng bản %1$s. Bản mới đã có trên GitHub.</string>
     <string name="update_download">Tải về</string>
     <string name="update_later">Để sau</string>
+    <string name="update_skip">Không hiển thị lại</string>
+    <string name="update_latest">Bạn đang dùng bản mới nhất</string>
+    <string name="update_download_title">Tải Slotly %1$s</string>
+    <string name="update_install_permission">Cần cấp quyền "cài ứng dụng không rõ nguồn gốc" cho Slotly, sau đó bấm Tải về lại.</string>
+    <string name="update_download_failed">Tải bản cập nhật thất bại, thử lại nhé.</string>
+    <string name="menu_update">Kiểm tra cập nhật</string>
+    <string name="menu_update_sub">Tìm bản mới trên GitHub</string>
 </resources>

@@ -97,6 +97,7 @@ class ScheduleRepository(private val context: Context) {
     val minimalTheme = stringPreferencesKey("minimal_theme")       // WHITE / BLACK
     val educationLevel = intPreferencesKey("education_level")      // 1 / 2 / 3
     val themeMode = stringPreferencesKey("theme_mode")             // SYSTEM / LIGHT / DARK
+    val skippedUpdateVersion = stringPreferencesKey("skipped_update_version") // tag người dùng chọn "Không hiển thị lại"
 
     val cutoffMinuteFlow: Flow<Int> = context.dataStore.data.map { it[cutoffMinute] ?: 1020 }
     val firstPeriodMinuteFlow: Flow<Int> = context.dataStore.data.map { it[firstPeriodMinute] ?: 420 }
@@ -107,6 +108,7 @@ class ScheduleRepository(private val context: Context) {
     val minimalThemeFlow: Flow<String> = context.dataStore.data.map { it[minimalTheme] ?: "WHITE" }
     val educationLevelFlow: Flow<Int> = context.dataStore.data.map { it[educationLevel] ?: 3 }
     val themeModeFlow: Flow<String> = context.dataStore.data.map { it[themeMode] ?: "SYSTEM" }
+    val skippedUpdateVersionFlow: Flow<String> = context.dataStore.data.map { it[skippedUpdateVersion] ?: "" }
 
     suspend fun setCutoffMinute(minute: Int) { context.dataStore.edit { it[cutoffMinute] = minute } }
     suspend fun setFirstPeriodMinute(minute: Int) { context.dataStore.edit { it[firstPeriodMinute] = minute } }
@@ -117,4 +119,5 @@ class ScheduleRepository(private val context: Context) {
     suspend fun setMinimalTheme(theme: String) { context.dataStore.edit { it[minimalTheme] = theme } }
     suspend fun setEducationLevel(level: Int) { context.dataStore.edit { it[educationLevel] = level.coerceIn(1, 3) } }
     suspend fun setThemeMode(mode: String) { context.dataStore.edit { it[themeMode] = mode } }
+    suspend fun setSkippedUpdateVersion(tag: String) { context.dataStore.edit { it[skippedUpdateVersion] = tag } }
 }
