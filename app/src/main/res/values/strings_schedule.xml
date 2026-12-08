@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="schedule_title">Xem &amp; sửa TKB</string>
+    <string name="schedule_empty">Chưa có tiết nào — nhập lịch trước</string>
+    <string name="schedule_edit_title">Sửa tiết</string>
+    <string name="schedule_hint_subject">Tên môn</string>
+    <string name="schedule_hint_start">Bắt đầu (VD 7:00)</string>
+    <string name="schedule_hint_end">Kết thúc (VD 7:45)</string>
+    <string name="schedule_extra">Học thêm</string>
+    <string name="schedule_save">Lưu</string>
+    <string name="schedule_delete">Xóa tiết</string>
+    <string name="schedule_confirm_delete">Xóa tiết này?</string>
+    <string name="schedule_saved">Đã lưu</string>
+    <string name="schedule_deleted">Đã xóa tiết</string>
+    <string name="schedule_invalid_time">Giờ không hợp lệ (VD 7:00 hoặc 19:30)</string>
+    <string name="schedule_empty_subject">Chưa có tên môn</string>
+    <string name="schedule_invalid_range">Giờ kết thúc phải sau giờ bắt đầu (trừ tiết qua nửa đêm từ 12:00 trưa)</string>
+</resources>

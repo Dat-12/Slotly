@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <!-- Material You: nền surface lớn, bo tròn chuẩn M3 (16dp). Màu dynamic theo wallpaper gắn lúc render. -->
+    <solid android:color="#E6E8DEF8" />
+    <corners android:radius="16dp" />
+</shape>

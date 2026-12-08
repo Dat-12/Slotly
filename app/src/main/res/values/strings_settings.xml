@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_level_label">Cấp học (môn gợi ý khi nhập lịch)</string>
+    <string name="settings_level_1">Cấp 1</string>
+    <string name="settings_level_2">Cấp 2</string>
+    <string name="settings_level_3">Cấp 3</string>
+    <string name="settings_cutoff_label">Mốc chuyển ngày (sau mốc này xem lịch ngày mai)</string>
+    <string name="settings_first_label">Giờ tiết 1 gợi ý khi nhập lịch</string>
+    <string name="settings_pick_time">Chọn giờ</string>
+    <string name="settings_cutoff_value">Hiện tại: %1$s</string>
+    <string name="settings_first_value">Hiện tại: %1$s</string>
+    <string name="settings_style_label">Kiểu widget</string>
+    <string name="settings_style_glass">Glass</string>
+    <string name="settings_style_material">Material You</string>
+    <string name="settings_style_minimal">Minimal</string>
+    <string name="settings_alpha_label">Độ mờ nền widget (0–100%)</string>
+    <string name="settings_material_color_label">Màu Material You</string>
+    <string name="settings_material_auto">Tự động</string>
+    <string name="settings_material_custom">Tùy chỉnh</string>
+    <string name="settings_minimal_theme_label">Minimal</string>
+    <string name="settings_minimal_white">Nền trắng</string>
+    <string name="settings_minimal_black">Nền đen</string>
+    <string name="menu_theme">Giao diện</string>
+    <string name="menu_theme_sub">Sáng / tối / theo hệ thống</string>
+    <string name="menu_schedule_sub">Xem, sửa và xóa tiết đã lưu</string>
+    <string name="menu_bulk_sub">Nhập nhanh từng thứ, tự nối giờ</string>
+    <string name="menu_settings_sub">Mốc chuyển ngày, kiểu và màu widget</string>
+    <string name="theme_system">Theo hệ thống</string>
+    <string name="theme_light">Sáng</string>
+    <string name="theme_dark">Tối</string>    <string name="settings_alpha_value">Độ mờ: %1$d%%</string>
+    <string name="settings_preview_label">Xem trước</string>
+    <string name="settings_saved">Đã lưu</string>
+</resources>

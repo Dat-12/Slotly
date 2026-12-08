@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_subtitle">Thời khóa biểu ra widget</string>
+    <string name="bulk_title">Nhập lịch hàng loạt</string>
+    <string name="bulk_hint">Chọn Thứ + Chính khóa/Học thêm rồi chạm môn — tự nối giờ 45p, nghỉ 5p.\nNút +5p/+10p/+15p đổi nghỉ sau tiết cuối. Môn Học thêm sẽ hiện bảng chọn giờ. Ô dưới đây để sửa tay khi cần.</string>
+    <string name="bulk_input_hint">T2: Toán 7:00-7:45; Văn 8:00-8:45\nT3: Anh 7:00-8:30</string>
+    <string name="bulk_parse">Phân tích &amp; xem trước</string>
+    <string name="bulk_save">Lưu lịch</string>
+    <string name="bulk_nothing_to_save">Chưa có tiết nào để lưu</string>
+    <string name="bulk_saved">Đã lưu %1$d tiết</string>
+    <string name="bulk_skipped"> (%1$d tiết bị bỏ qua)</string>
+    <string name="bulk_mode_core">Chính khóa</string>
+    <string name="bulk_mode_extra">Học thêm</string>
+    <string name="bulk_break_label">Nghỉ sau tiết cuối:</string>
+    <string name="bulk_break_5">+5p</string>
+    <string name="bulk_break_10">+10p</string>
+    <string name="bulk_break_15">+15p</string>
+    <string-array name="bulk_days">
+        <item>T2</item>
+        <item>T3</item>
+        <item>T4</item>
+        <item>T5</item>
+        <item>T6</item>
+        <item>T7</item>
+        <item>CN</item>
+    </string-array>
+    <string-array name="bulk_subjects">
+        <item>Đại số</item>
+        <item>Hình học</item>
+        <item>Ngữ văn</item>
+        <item>Ngoại ngữ</item>
+        <item>Vật lí</item>
+        <item>Công nghệ</item>
+        <item>Địa lí</item>
+        <item>HĐTN-HN</item>
+        <item>Hoá học</item>
+        <item>Sinh học</item>
+        <item>Lịch sử</item>
+        <item>Tin học</item>
+        <item>GDĐP</item>
+        <item>GDCD</item>
+        <item>Sinh hoạt lớp</item>
+    </string-array>
+</resources>

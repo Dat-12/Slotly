@@ -1,0 +1,12 @@
+<resources>
+    <!-- Material 3 DayNight: dark mode bật qua AppCompatDelegate theo theme_mode (SYSTEM/LIGHT/DARK). -->
+    <style name="Theme.TKBWidget" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Alias attr kiểu M2 (headline5, subtitle1…) đang dùng trong layout sang style M3. -->
+        <item name="textAppearanceHeadline5">@style/TextAppearance.Material3.HeadlineMedium</item>
+        <item name="textAppearanceHeadline4">@style/TextAppearance.Material3.HeadlineLarge</item>
+        <item name="textAppearanceSubtitle1">@style/TextAppearance.Material3.TitleMedium</item>
+        <item name="textAppearanceBody1">@style/TextAppearance.Material3.BodyMedium</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.Material3.BodySmall</item>
+        <item name="borderlessButtonStyle">@style/Widget.Material3.Button.TextButton</item>
+    </style>
+</resources>

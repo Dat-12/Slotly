@@ -1,0 +1,20 @@
+<resources>
+    <!-- Danh sách mục menu chính: dòng ripple + icon tròn (kiểu M3 Expressive). -->
+    <style name="MenuItemRow">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="MenuItemIcon">
+        <item name="android:background">@drawable/bg_icon_circle</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:tint">?attr/colorOnPrimaryContainer</item>
+        <item name="android:layout_gravity">center_vertical</item>
+    </style>
+</resources>

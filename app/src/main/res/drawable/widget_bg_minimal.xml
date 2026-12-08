@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <!-- Tối giản: nền đặc sáng, rõ chữ, không viền. -->
+    <solid android:color="#FAFAFA" />
+    <corners android:radius="14dp" />
+</shape>

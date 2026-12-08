@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon Slotly: 3 dòng thời khóa biểu (viền trắng, thu vào vùng an toàn 66dp) + điểm nhấn vàng vàng tại dòng đang học. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Dòng 1: tiết đã học (mờ nhẹ) -->
+    <path
+        android:pathData="M30,34 h34 a5,5 0 0 1 5,5 v0 a5,5 0 0 1 -5,5 h-34 a5,5 0 0 1 -5,-5 v0 a5,5 0 0 1 5,-5 z"
+        android:fillColor="#B3FFFFFF" />
+    <!-- Dòng 2: tiết đang học — dài hơn, nhấn màu -->
+    <path
+        android:pathData="M25,50 h44 a5,5 0 0 1 5,5 v0 a5,5 0 0 1 -5,5 h-44 a5,5 0 0 1 -5,-5 v0 a5,5 0 0 1 5,-5 z"
+        android:fillColor="#FFFFD54F" />
+    <!-- Dòng 3: tiết sắp tới -->
+    <path
+        android:pathData="M30,66 h28 a5,5 0 0 1 5,5 v0 a5,5 0 0 1 -5,5 h-28 a5,5 0 0 1 -5,-5 v0 a5,5 0 0 1 5,-5 z"
+        android:fillColor="#FFFFFFFF" />
+    <!-- Chấm thời gian cạnh dòng 2 -->
+    <path
+        android:pathData="M79,55 m-4.5,0 a4.5,4.5 0 1 1 9,0 a4.5,4.5 0 1 1 -9,0"
+        android:fillColor="#FFFFD54F" />
+</vector>
