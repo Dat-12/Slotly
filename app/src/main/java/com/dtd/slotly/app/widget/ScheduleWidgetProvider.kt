@@ -23,12 +23,29 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         // Đặt lại alarm theo mốc hiện tại mỗi lần widget được cập nhật (case D1–D5).
         WidgetScheduler.scheduleFromSettings(context)
+        // Sau khi process bị kill, WidgetState (trạng thái trong RAM) reset về mặc định —
+        // đọc lại DataStore trước khi vẽ, nếu không widget sẽ trắng về theme mặc định.
+        WidgetData.init(context)
+        WidgetData.refreshSettings()
         for (id in appWidgetIds) {
             try {
                 appWidgetManager.updateAppWidget(id, buildViews(context))
             } catch (e: Exception) {
                 android.util.Log.e("TKBWidget", "widget update failed", e)
                 appWidgetManager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.schedule_widget))
+            }
+        }
+    }
+
+    /** Cập nhật nhẹ cho nút ‹ ›: vẽ lại ngay, không đặt lại alarm (đã đặt ở onUpdate gần nhất). */
+    private fun onDayShift(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetData.init(context)
+        WidgetData.refreshSettings()
+        for (id in appWidgetIds) {
+            try {
+                appWidgetManager.updateAppWidget(id, buildViews(context))
+            } catch (e: Exception) {
+                android.util.Log.e("TKBWidget", "widget update failed", e)
             }
         }
     }
@@ -43,7 +60,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         }
         val mgr = AppWidgetManager.getInstance(context)
         val ids = mgr.getAppWidgetIds(ComponentName(context, ScheduleWidgetProvider::class.java))
-        onUpdate(context, mgr, ids)
+        onDayShift(context, mgr, ids)
     }
 
     private fun buildViews(context: Context): RemoteViews {

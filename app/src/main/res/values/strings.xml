@@ -12,4 +12,21 @@
     <string name="update_download_failed">Tải bản cập nhật thất bại, thử lại nhé.</string>
     <string name="menu_update">Kiểm tra cập nhật</string>
     <string name="menu_update_sub">Tìm bản mới trên GitHub</string>
+
+    <string name="schedule_btn_export">Xuất file</string>
+    <string name="schedule_btn_copy">Sao chép</string>
+    <string name="schedule_btn_import">Nhập file</string>
+    <string name="schedule_btn_clear">Xóa hết</string>
+    <string name="schedule_exported">Đã xuất: %1$s</string>
+    <string name="schedule_export_failed">Xuất file thất bại, thử lại nhé.</string>
+    <string name="schedule_copied">Đã sao chép TKB — dán vào mục Nhập lịch hàng loạt được luôn.</string>
+    <string name="schedule_copy_empty">Chưa có tiết nào để sao chép.</string>
+    <string name="schedule_import_pick">Chọn file backup (.json) của Slotly</string>
+    <string name="schedule_import_bad">File không đọc được hoặc sai định dạng.</string>
+    <string name="schedule_import_done">Đã nhập %1$d tiết.</string>
+    <string name="schedule_import_preview_title">Xem trước nội dung nhập</string>
+    <string name="schedule_import_replace">Thay thế</string>
+    <string name="schedule_cleared">Đã xóa sạch TKB.</string>
+    <string name="schedule_confirm_clear">Xóa toàn bộ thời khóa biểu? Không thể hoàn tác.</string>
+    <string name="schedule_need_files_access">Cần cấp quyền "Truy cập tất cả tệp" cho Slotly trong Cài đặt, sau đó bấm Xuất file lại.</string>
 </resources>

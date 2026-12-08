@@ -84,6 +84,9 @@ class ScheduleRepository(private val context: Context) {
 
     suspend fun delete(entity: PeriodEntity) = dao.delete(entity)
 
+    /** Xóa sạch TKB (nút "Xóa hết" ở Xem & sửa TKB — UI phải hỏi xác nhận trước khi gọi). */
+    suspend fun clearAll() = dao.clearAll()
+
     suspend fun entitiesFor(day: DayOfWeek): List<PeriodEntity> = dao.all().filter { it.day == day.ordinal }
 
     // ---------- Cài đặt (DataStore) ----------

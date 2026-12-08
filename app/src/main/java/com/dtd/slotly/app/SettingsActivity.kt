@@ -37,6 +37,8 @@ class SettingsActivity : AppCompatActivity() {
         val cutoffSummary = findViewById<TextView>(R.id.text_cutoff)
         val firstSummary = findViewById<TextView>(R.id.text_first_period)
         val alphaLabel = findViewById<TextView>(R.id.text_alpha)
+        // Giá trị mặc định hiện ngay để không có khoảng trống trước khi DataStore trả kết quả.
+        firstSummary.text = getString(R.string.settings_first_value, "07:00")
 
         fun hhmm(minute: Int) = String.format(Locale.US, "%02d:%02d", minute / 60, minute % 60)
 
@@ -57,6 +59,10 @@ class SettingsActivity : AppCompatActivity() {
                 WidgetStyle.MINIMAL.name -> R.id.radio_minimal
                 else -> R.id.radio_glass
             }.let { findViewById<RadioButton>(it).isChecked = true }
+            applyStyleSections(
+                runCatching { WidgetStyle.valueOf(repo.widgetStyleFlow.first()) }
+                    .getOrDefault(WidgetStyle.MINIMAL)
+            )
 
             val alpha = repo.backgroundAlphaFlow.first()
             findViewById<SeekBar>(R.id.seek_alpha).progress = alpha
@@ -113,6 +119,7 @@ class SettingsActivity : AppCompatActivity() {
             findViewById<RadioButton>(id).setOnCheckedChangeListener { _, checked ->
                 if (checked) lifecycleScope.launch {
                     repo.setWidgetStyle(style.name)
+                    applyStyleSections(style)
                     renderPreview(style)
                     ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
                 }
@@ -174,12 +181,26 @@ class SettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val mode = repo.materialColorModeFlow.first()
             (if (mode == "CUSTOM") materialCustom else materialAuto).isChecked = true
-            swatches.visibility = if (mode == "CUSTOM") android.view.View.VISIBLE else android.view.View.GONE
-            renderSwatches(swatches, repo.materialCustomColorFlow.first())
+            if (runCatching { WidgetStyle.valueOf(repo.widgetStyleFlow.first()) }.getOrDefault(WidgetStyle.MINIMAL) == WidgetStyle.MATERIAL_YOU) {
+                swatches.visibility = if (mode == "CUSTOM") android.view.View.VISIBLE else android.view.View.GONE
+                renderSwatches(swatches, repo.materialCustomColorFlow.first())
+            }
 
             (if (repo.minimalThemeFlow.first() == "BLACK") R.id.radio_minimal_black else R.id.radio_minimal_white)
                 .let { findViewById<RadioButton>(it).isChecked = true }
         }
+    }
+
+    /** Tùy chọn màu chỉ hiện đúng kiểu widget đang chọn: Material You → màu M3, Minimal → trắng/đen. */
+    private fun applyStyleSections(style: WidgetStyle) {
+        val show = { id: Int, visible: Boolean ->
+            findViewById<View>(id).visibility = if (visible) View.VISIBLE else View.GONE
+        }
+        show(R.id.label_material_color, style == WidgetStyle.MATERIAL_YOU)
+        show(R.id.group_material_color, style == WidgetStyle.MATERIAL_YOU)
+        show(R.id.material_colors, style == WidgetStyle.MATERIAL_YOU)
+        show(R.id.label_minimal_theme, style == WidgetStyle.MINIMAL)
+        show(R.id.group_minimal_theme, style == WidgetStyle.MINIMAL)
     }
 
     /** Dải màu gợi ý cho Material You tùy chỉnh: chạm là chọn + lưu ngay. */

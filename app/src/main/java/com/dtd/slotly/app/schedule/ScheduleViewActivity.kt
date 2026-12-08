@@ -1,7 +1,13 @@
 package com.dtd.slotly.app.schedule
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
@@ -10,6 +16,7 @@ import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -17,9 +24,12 @@ import com.dtd.slotly.R
 import com.dtd.slotly.app.data.AddResult
 import com.dtd.slotly.app.data.PeriodEntity
 import com.dtd.slotly.app.data.ScheduleRepository
+import com.dtd.slotly.app.backup.ScheduleBackup
 import com.dtd.slotly.app.widget.ScheduleWidgetProvider
 import com.dtd.slotly.core.Period
 import com.dtd.slotly.core.isValidPeriod
+import com.dtd.slotly.core.toBulkText
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -40,9 +50,23 @@ class ScheduleViewActivity : AppCompatActivity() {
 
     private var rows: List<Row> = emptyList()
 
+    /** Bản mới nhất của toàn bộ TKB — dùng cho xuất file / sao chép. */
+    private var allEntities: List<PeriodEntity> = emptyList()
+
+    private val importFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) importFromFile(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_schedule_view)
+
+        findViewById<View>(R.id.btn_export).setOnClickListener { exportToFile() }
+        findViewById<View>(R.id.btn_copy).setOnClickListener { copyToClipboard() }
+        findViewById<View>(R.id.btn_import).setOnClickListener {
+            importFile.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
+        }
+        findViewById<View>(R.id.btn_clear_all).setOnClickListener { confirmClearAll() }
 
         val list = findViewById<ListView>(R.id.list_schedule)
         list.emptyView = findViewById(R.id.text_empty)
@@ -67,6 +91,7 @@ class ScheduleViewActivity : AppCompatActivity() {
                     counts[e.day] = (counts[e.day] ?: 0) + 1
                 }
                 rows = built
+                allEntities = entities
                 list.adapter = object : BaseAdapter() {
                     override fun getCount() = rows.size
                     override fun getItem(position: Int) = rows[position]
@@ -165,5 +190,90 @@ class ScheduleViewActivity : AppCompatActivity() {
                 Toast.makeText(this@ScheduleViewActivity, outcome.reason, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    // ---------- Backup / sao chép / nhập file / xóa sạch ----------
+
+    private fun exportToFile() {
+        if (!Environment.isExternalStorageManager()) {
+            Toast.makeText(this, R.string.schedule_need_files_access, Toast.LENGTH_LONG).show()
+            startActivity(
+                Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName")),
+            )
+            return
+        }
+        lifecycleScope.launch {
+            try {
+                val json = ScheduleBackup.buildJson(
+                    allEntities,
+                    cutoffMinute = repo.cutoffMinuteFlow.first(),
+                    firstPeriodMinute = repo.firstPeriodMinuteFlow.first(),
+                )
+                val file = ScheduleBackup.writeFile(json)
+                Toast.makeText(this@ScheduleViewActivity, getString(R.string.schedule_exported, file.absolutePath), Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@ScheduleViewActivity, R.string.schedule_export_failed, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun copyToClipboard() {
+        if (allEntities.isEmpty()) {
+            Toast.makeText(this, R.string.schedule_copy_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val text = toBulkText(allEntities.map { it.toPeriod() })
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Slotly TKB", text))
+        Toast.makeText(this, R.string.schedule_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun importFromFile(uri: Uri) {
+        val text = try {
+            ScheduleBackup.readFile(this, uri)
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.schedule_import_bad, Toast.LENGTH_LONG).show()
+            return
+        }
+        val periods = try {
+            ScheduleBackup.parseJson(text)
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.schedule_import_bad, Toast.LENGTH_LONG).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.schedule_import_preview_title)
+            .setMessage(ScheduleBackup.preview(periods))
+            .setPositiveButton(R.string.schedule_import_replace) { _, _ ->
+                lifecycleScope.launch {
+                    try {
+                        repo.clearAll()
+                        val outcomes = repo.addPeriods(periods)
+                        val (cutoff, first) = ScheduleBackup.parseSettings(text)
+                        repo.setCutoffMinute(cutoff)
+                        repo.setFirstPeriodMinute(first)
+                        ScheduleWidgetProvider.refreshAll(this@ScheduleViewActivity)
+                        Toast.makeText(this@ScheduleViewActivity, getString(R.string.schedule_import_done, outcomes.count { it.result == AddResult.OK }), Toast.LENGTH_LONG).show()
+                    } catch (e: Exception) {
+                        Toast.makeText(this@ScheduleViewActivity, R.string.schedule_import_bad, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmClearAll() {
+        if (allEntities.isEmpty()) return
+        AlertDialog.Builder(this)
+            .setMessage(R.string.schedule_confirm_clear)
+            .setPositiveButton(R.string.schedule_btn_clear) { _, _ ->
+                lifecycleScope.launch {
+                    repo.clearAll()
+                    ScheduleWidgetProvider.refreshAll(this@ScheduleViewActivity)
+                    Toast.makeText(this@ScheduleViewActivity, R.string.schedule_cleared, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }

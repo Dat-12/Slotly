@@ -30,8 +30,6 @@
             android:layout_height="wrap_content"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:singleLine="true"
-            android:ellipsize="end"
             android:text="Môn học" />
 
         <TextView

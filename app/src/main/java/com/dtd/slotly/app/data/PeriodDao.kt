@@ -32,4 +32,7 @@ interface PeriodDao {
 
     @Query("UPDATE periods SET note = :note WHERE id = :id")
     suspend fun updateNote(id: Long, note: String)
+
+    @Query("DELETE FROM periods")
+    suspend fun clearAll()
 }
