@@ -14,9 +14,10 @@ import com.dtd.slotly.R
  * Widget thời khóa biểu: ListView (cuộn được) + nút ‹ › đổi ngày.
  *
  * Widget không cho ScrollView trong RemoteViews, nên muốn cuộn được phải dùng
- * ListView + RemoteViewsService. Tiêu đề ngày nằm ở dòng 0 của chính ListView
- * (xem ScheduleRemoteViewsFactory) để tiêu đề và nội dung TKB luôn nạp chung một
- * dataset — tránh lệch pha khi launcher chậm (ColorOS) như bản tách 2 giao dịch.
+ * ListView + RemoteViewsService. Tiêu đề ngày và nút ‹ › nằm ở dòng 0 của chính
+ * ListView (xem ScheduleRemoteViewsFactory) nên tiêu đề + TKB luôn nạp chung một
+ * dataset — không lệch pha trên launcher chậm (ColorOS) và không có khoảng trống trên.
+ * Nút trong ListView dùng PendingIntent template + fill-in intent (quy định của collection).
  *
  * BUGS.md P1: một update lỗi không được làm trắng widget.
  */
@@ -38,14 +39,13 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         redraw(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 
-    /** Nút ‹ ›: đổi ngày, persist ngay rồi vẽ lại toàn bộ widget. */
+    /** Nút ‹ › (fill-in từ template): đổi ngày, persist ngay rồi vẽ lại. */
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        when (intent.action) {
-            ACTION_PREV_DAY -> WidgetState.dayOffset--
-            ACTION_NEXT_DAY -> WidgetState.dayOffset++
-            else -> return
-        }
+        if (intent.action != ACTION_DAY_SHIFT) return
+        val shift = intent.getIntExtra(EXTRA_DAY_SHIFT, 0)
+        if (shift == 0) return
+        WidgetState.dayOffset += shift
         // Process có thể bị kill ngay sau broadcast: persist để onUpdate sau đó vẽ đúng ngày.
         WidgetData.saveDayOffset(context, WidgetState.dayOffset)
         val mgr = AppWidgetManager.getInstance(context)
@@ -87,30 +87,28 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             views.setFloat(R.id.root, "setAlpha", WidgetState.backgroundAlpha / 100f)
         }
 
-        views.setOnClickPendingIntent(R.id.btn_prev_day, dayAction(context, ACTION_PREV_DAY, 1))
-        views.setOnClickPendingIntent(R.id.btn_next_day, dayAction(context, ACTION_NEXT_DAY, 2))
-        views.setContentDescription(R.id.btn_prev_day, "Ngày trước")
-        views.setContentDescription(R.id.btn_next_day, "Ngày sau")
-
         val adapter = Intent(context, ScheduleRemoteViewsService::class.java).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
             // data khác nhau để mỗi widget instance có adapter riêng.
             data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
         }
         views.setRemoteAdapter(R.id.period_list, adapter)
+        // Template cho 2 nút ‹ › trong dòng tiêu đề; fill-in intent mang shift -1/+1.
+        views.setPendingIntentTemplate(R.id.period_list, dayTemplate(context))
         return views
     }
 
-    private fun dayAction(context: Context, action: String, requestCode: Int): PendingIntent =
+    private fun dayTemplate(context: Context): PendingIntent =
         PendingIntent.getBroadcast(
-            context, requestCode,
-            Intent(context, ScheduleWidgetProvider::class.java).setAction(action),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            context, 1,
+            Intent(context, ScheduleWidgetProvider::class.java).setAction(ACTION_DAY_SHIFT),
+            // MUTABLE: hệ thống cần trộn fill-in intent của từng nút vào template.
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
 
     companion object {
-        const val ACTION_PREV_DAY = "com.dtd.slotly.PREV_DAY"
-        const val ACTION_NEXT_DAY = "com.dtd.slotly.NEXT_DAY"
+        const val ACTION_DAY_SHIFT = "com.dtd.slotly.DAY_SHIFT"
+        const val EXTRA_DAY_SHIFT = "day_shift"
 
         /** Vẽ lại mọi widget của app — dùng bởi CutoverReceiver và khi cài đặt đổi. */
         fun refreshAll(context: Context) {

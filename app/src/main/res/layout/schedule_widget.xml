@@ -18,44 +18,15 @@
         android:orientation="vertical"
         android:padding="8dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <Button
-                android:id="@+id/btn_prev_day"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="40dp"
-                android:text="‹" />
-
-            <!-- Giữ chỗ giữa 2 nút; tiêu đề ngày nằm ở dòng đầu của ListView để
-                 tiêu đề và nội dung TKB luôn đổi trong cùng một lần nạp dữ liệu. -->
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <Button
-                android:id="@+id/btn_next_day"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="40dp"
-                android:text="›" />
-        </LinearLayout>
-
         <!-- ListView + RemoteViewsService là cách DUY NHẤT widget cuộn được:
              ScrollView bị RemoteViews chặn ("Class not allowed to be inflated").
-             Dòng 0 của list là tiêu đề ngày — chung một dataset với các dòng tiết,
-             nên launcher chậm (ColorOS) không thể vẽ lệch pha tiêu đề/nội dung. -->
+             Dòng 0 của list là tiêu đề ngày + nút ‹ › — chung một dataset với các
+             dòng tiết, nên launcher chậm (ColorOS) không thể vẽ lệch pha. -->
         <ListView
             android:id="@+id/period_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="2dp"
             android:divider="@null"
             android:scrollbars="vertical" />
     </LinearLayout>

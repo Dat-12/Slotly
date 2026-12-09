@@ -76,6 +76,19 @@ class ScheduleRemoteViewsFactory(private val context: Context) : RemoteViewsServ
             KIND_DAY -> RemoteViews(context.packageName, R.layout.widget_day_header).apply {
                 setTextViewText(R.id.row_day_title, row.text)
                 setTextColor(R.id.row_day_title, theme.titleColor)
+                setTextColor(R.id.btn_prev_day, theme.titleColor)
+                setTextColor(R.id.btn_next_day, theme.titleColor)
+                setContentDescription(R.id.btn_prev_day, "Ngày trước")
+                setContentDescription(R.id.btn_next_day, "Ngày sau")
+                // Nút nằm trong ListView: chỉ dùng được fill-in intent (trộn vào template của provider).
+                setOnClickFillInIntent(
+                    R.id.btn_prev_day,
+                    Intent().putExtra(ScheduleWidgetProvider.EXTRA_DAY_SHIFT, -1),
+                )
+                setOnClickFillInIntent(
+                    R.id.btn_next_day,
+                    Intent().putExtra(ScheduleWidgetProvider.EXTRA_DAY_SHIFT, 1),
+                )
             }
             KIND_SECTION -> RemoteViews(context.packageName, R.layout.widget_section_header).apply {
                 setTextViewText(R.id.row_section_title, "Học thêm")
