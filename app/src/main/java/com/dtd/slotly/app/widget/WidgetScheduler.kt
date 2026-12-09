@@ -67,8 +67,6 @@ class CutoverReceiver : BroadcastReceiver() {
                 Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> {
                     WidgetState.dayOffset = 0
                     WidgetData.saveDayOffset(context, 0)
-                    WidgetState.page = 0
-                    WidgetData.savePage(context, 0)
                     ScheduleWidgetProvider.refreshAll(context)
                     WidgetScheduler.scheduleFromSettings(context)
                 }

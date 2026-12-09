@@ -31,15 +31,12 @@
                 android:minWidth="40dp"
                 android:text="‹" />
 
+            <!-- Giữ chỗ giữa 2 nút; tiêu đề ngày nằm ở dòng đầu của ListView để
+                 tiêu đề và nội dung TKB luôn đổi trong cùng một lần nạp dữ liệu. -->
             <TextView
-                android:id="@+id/txt_day_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:text="Thứ —" />
+                android:layout_weight="1" />
 
             <Button
                 android:id="@+id/btn_next_day"
@@ -49,65 +46,17 @@
                 android:text="›" />
         </LinearLayout>
 
-        <!-- Dòng tiết được addView trực tiếp trong RemoteViews: title + nội dung luôn
-             cập nhật trong cùng 1 giao dịch, tránh lệch pha trên launcher chậm (ColorOS).
-             Android không cho ScrollView trong widget (chỉ view @RemoteView), nên phần
-             tràn được chia trang bằng nút ▲/▼ thay vì cuộn cảm ứng. -->
-        <LinearLayout
+        <!-- ListView + RemoteViewsService là cách DUY NHẤT widget cuộn được:
+             ScrollView bị RemoteViews chặn ("Class not allowed to be inflated").
+             Dòng 0 của list là tiêu đề ngày — chung một dataset với các dòng tiết,
+             nên launcher chậm (ColorOS) không thể vẽ lệch pha tiêu đề/nội dung. -->
+        <ListView
             android:id="@+id/period_list"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginTop="4dp" />
-
-        <LinearLayout
-            android:id="@+id/page_bar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/btn_prev_page"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:textSize="13sp"
-                android:text="▲" />
-
-            <TextView
-                android:id="@+id/txt_page"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center"
-                android:textSize="10sp"
-                android:text="1/1" />
-
-            <TextView
-                android:id="@+id/btn_next_page"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
-                android:textSize="13sp"
-                android:text="▼" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/txt_empty"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:textSize="13sp"
-            android:text="Không có tiết nào" />
+            android:layout_marginTop="2dp"
+            android:divider="@null"
+            android:scrollbars="vertical" />
     </LinearLayout>
 </FrameLayout>

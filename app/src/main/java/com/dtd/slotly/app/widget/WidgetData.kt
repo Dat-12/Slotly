@@ -16,7 +16,6 @@ import kotlinx.coroutines.runBlocking
 object WidgetData {
     private const val PREFS = "widget_state"
     private const val KEY_DAY_OFFSET = "day_offset"
-    private const val KEY_PAGE = "page"
 
     @Volatile private var repo: ScheduleRepository? = null
 
@@ -24,10 +23,9 @@ object WidgetData {
         if (repo == null) {
             repo = ScheduleRepository(context.applicationContext)
             // Process (ColorOS/OPPO giết nền rất nhanh) có thể chết sau khi bấm ‹ ›:
-            // khôi phục offset ngày + trang đang xem, nếu không widget sẽ vẽ lại ngày hôm nay.
+            // khôi phục offset ngày, nếu không widget sẽ vẽ lại ngày hôm nay.
             val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             WidgetState.dayOffset = prefs.getInt(KEY_DAY_OFFSET, 0)
-            WidgetState.page = prefs.getInt(KEY_PAGE, 0)
         }
     }
 
@@ -35,12 +33,6 @@ object WidgetData {
     fun saveDayOffset(context: Context, value: Int) {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putInt(KEY_DAY_OFFSET, value).apply()
-    }
-
-    /** Lưu trang TKB đang xem (nhiều trang khi TKB dài hơn widget). */
-    fun savePage(context: Context, value: Int) {
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putInt(KEY_PAGE, value).apply()
     }
 
     /** Đọc cài đặt mới nhất từ DataStore vào WidgetState (mốc giờ, style). Gọi khi service onCreate/onDataSetChanged. */
@@ -66,7 +58,6 @@ object WidgetData {
 /** Trạng thái dùng chung provider: offset ngày đang xem + theme đã chọn. */
 object WidgetState {
     var dayOffset: Int = 0
-    var page: Int = 0
     var style: WidgetStyle = WidgetStyle.MINIMAL
     // Giá trị khởi đầu; đọc thật từ DataStore qua WidgetData.refreshSettings().
     var cutoffMinute: Int = 17 * 60

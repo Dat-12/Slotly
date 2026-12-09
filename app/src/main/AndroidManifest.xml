@@ -52,5 +52,11 @@
                 <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
         </receiver>
+
+        <!-- Cấp dữ liệu cho ListView của widget (widget cuộn được chỉ khi dùng ListView) -->
+        <service
+            android:name=".app.widget.ScheduleRemoteViewsService"
+            android:permission="android.permission.BIND_REMOTEVIEWS"
+            android:exported="false" />
     </application>
 </manifest>
