@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="event_title">Sự kiện một lần</string>
+    <string name="event_menu_sub">Thêm việc riêng cho 1 ngày, hiện đầu widget</string>
+    <string name="event_name_hint">Tên sự kiện (vd: Trực lớp)</string>
+    <string name="event_has_time">Có giờ cụ thể</string>
+    <string name="event_time_off">Không giờ</string>
+    <string name="event_date_today">Hôm nay</string>
+    <string name="event_add">Thêm sự kiện</string>
+    <string name="event_upcoming">Sự kiện sắp tới</string>
+    <string name="event_empty">Chưa có sự kiện nào.</string>
+    <string name="event_delete">Xoá sự kiện</string>
+    <string name="event_added">Đã thêm sự kiện</string>
+    <string name="event_name_required">Nhập tên sự kiện đã</string>
+</resources>

@@ -14,6 +14,10 @@
     <string name="settings_style_glass">Glass</string>
     <string name="settings_style_material">Material You</string>
     <string name="settings_style_minimal">Minimal</string>
+    <string name="settings_glass_mode_label">Kiểu Glass</string>
+    <string name="settings_glass_transparent">Transparent</string>
+    <string name="settings_glass_frosted">Frosted</string>
+    <string name="settings_glass_soft">Soft</string>
     <string name="settings_alpha_label">Độ mờ nền widget (0–100%)</string>
     <string name="settings_material_color_label">Màu Material You</string>
     <string name="settings_material_auto">Tự động</string>

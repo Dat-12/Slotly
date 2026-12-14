@@ -2,10 +2,15 @@ package com.dtd.slotly.app.widget
 
 import android.content.Context
 import com.dtd.slotly.app.data.ScheduleRepository
+import com.dtd.slotly.core.OneTimeEvent
 import com.dtd.slotly.core.Period
 import com.dtd.slotly.core.displayDate
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -44,6 +49,7 @@ object WidgetData {
             WidgetState.materialColorMode = r.materialColorModeFlow.first()
             WidgetState.materialCustomColor = r.materialCustomColorFlow.first()
             WidgetState.minimalTheme = r.minimalThemeFlow.first()
+            WidgetState.glassMode = r.glassModeFlow.first()
             // DataStore có thể còn giá trị lạ từ bản cũ — rớt về MINIMAL thay vì crash service.
             WidgetState.style = runCatching { WidgetStyle.valueOf(r.widgetStyleFlow.first()) }
                 .getOrDefault(WidgetStyle.MINIMAL)
@@ -52,6 +58,11 @@ object WidgetData {
 
     fun serve(day: DayOfWeek): List<Period> = runBlocking {
         repo?.periodsFor(day) ?: emptyList()
+    }
+
+    /** Sự kiện một lần của đúng ngày [date] — widget đặt chúng ở dòng đầu. */
+    fun serveEvents(date: LocalDate): List<OneTimeEvent> = runBlocking {
+        repo?.eventsFor(date) ?: emptyList()
     }
 }
 
@@ -64,8 +75,16 @@ object WidgetState {
     var backgroundAlpha: Int = 60
     // Mặc định khớp default của ScheduleRepository flows; đọc thật qua refreshSettings().
     var materialColorMode: String = "AUTO"
-    var materialCustomColor: Int = 0xFFD0BCFF.toInt()
+    var materialCustomColor: Int = 0xFF6750A4.toInt()
     var minimalTheme: String = "WHITE"
+    var glassMode: String = "CLEAR"
 
     fun displayDate() = displayDate(LocalDateTime.now(), cutoffMinute).plusDays(dayOffset.toLong())
+
+    /** "Thứ Bảy 12/12" — dùng chung cho header widget. */
+    fun displayTitle(): String {
+        val d = displayDate()
+        return d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale("vi")) + " " +
+            d.format(DateTimeFormatter.ofPattern("dd/MM"))
+    }
 }

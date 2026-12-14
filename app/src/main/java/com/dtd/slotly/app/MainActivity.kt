@@ -11,6 +11,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.dtd.slotly.app.data.ScheduleRepository
+import com.dtd.slotly.app.event.OneTimeEventActivity
 import com.dtd.slotly.app.input.BulkInputActivity
 import com.dtd.slotly.app.schedule.ScheduleViewActivity
 import com.dtd.slotly.app.widget.WidgetScheduler
@@ -34,6 +35,9 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<LinearLayout>(R.id.row_bulk_input).setOnClickListener {
             startActivity(Intent(this, BulkInputActivity::class.java))
+        }
+        findViewById<LinearLayout>(R.id.row_events).setOnClickListener {
+            startActivity(Intent(this, OneTimeEventActivity::class.java))
         }
         findViewById<LinearLayout>(R.id.row_theme).setOnClickListener { showThemeDialog() }
         findViewById<LinearLayout>(R.id.row_settings).setOnClickListener {

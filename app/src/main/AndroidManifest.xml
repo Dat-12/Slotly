@@ -32,9 +32,13 @@
         <activity android:name=".app.SettingsActivity" android:exported="false"
             android:label="@string/settings_title" />
 
+        <activity android:name=".app.event.OneTimeEventActivity" android:exported="false"
+            android:label="@string/event_title" />
+
         <receiver android:name=".app.widget.ScheduleWidgetProvider" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.WALLPAPER_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

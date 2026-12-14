@@ -12,16 +12,62 @@
         android:scaleType="fitXY"
         android:background="@android:color/transparent" />
 
+    <!-- Nền Material CUSTOM: lớp riêng để setColorFilter, ẩn/hiện thay vì xoá filter
+         (RemoteViews không gọi được setColorFilter(null)). -->
+    <ImageView
+        android:id="@+id/widget_bg_tint"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg_custom"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="8dp">
 
-        <!-- ListView + RemoteViewsService là cách DUY NHẤT widget cuộn được:
-             ScrollView bị RemoteViews chặn ("Class not allowed to be inflated").
-             Dòng 0 của list là tiêu đề ngày + nút ‹ › — chung một dataset với các
-             dòng tiết, nên launcher chậm (ColorOS) không thể vẽ lệch pha. -->
+        <!-- Header cố định: nút ‹ › + tiêu đề ngày không cuộn theo danh sách.
+             ListView bên dưới là view cuộn được duy nhất trong RemoteViews. -->
+        <LinearLayout
+            android:id="@+id/row_day_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/btn_prev_day"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="40dp"
+                android:gravity="center"
+                android:textSize="18sp"
+                android:text="‹" />
+
+            <TextView
+                android:id="@+id/row_day_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:gravity="center"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:text="Thứ —" />
+
+            <TextView
+                android:id="@+id/btn_next_day"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:minWidth="40dp"
+                android:gravity="center"
+                android:textSize="18sp"
+                android:text="›" />
+        </LinearLayout>
+
         <ListView
             android:id="@+id/period_list"
             android:layout_width="match_parent"

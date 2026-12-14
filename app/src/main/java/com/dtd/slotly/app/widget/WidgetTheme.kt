@@ -57,11 +57,18 @@ data class WidgetTheme(
             materialColorMode: String,
             materialCustomColor: Int,
             minimalTheme: String,
+            glassMode: String,
         ): WidgetTheme {
             val base = of(style)
             val ink = 0xFF1B1B1F.toInt()
             val muted = 0xFF79747E.toInt()
             return when (style) {
+                WidgetStyle.GLASS -> when (glassMode) {
+                    // Frosted: gần trong suốt + trắng rất nhẹ. Soft: liquid glass (sheen + viền sáng).
+                    "FROSTED" -> base.copy(backgroundRes = R.drawable.widget_bg_glass_frosted)
+                    "SOFT" -> base.copy(backgroundRes = R.drawable.widget_bg_glass_soft)
+                    else -> base
+                }
                 WidgetStyle.MATERIAL_YOU -> if (materialColorMode == "CUSTOM") {
                     // Luminance theo công thức ITU-R 601, ngưỡng 128.
                     val bg = materialCustomColor

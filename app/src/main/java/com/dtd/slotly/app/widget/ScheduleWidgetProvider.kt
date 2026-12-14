@@ -11,13 +11,14 @@ import android.widget.RemoteViews
 import com.dtd.slotly.R
 
 /**
- * Widget thời khóa biểu: ListView (cuộn được) + nút ‹ › đổi ngày.
+ * Widget thời khóa biểu: header cố định (‹ › + ngày) + ListView cuộn bên dưới.
  *
  * Widget không cho ScrollView trong RemoteViews, nên muốn cuộn được phải dùng
- * ListView + RemoteViewsService. Tiêu đề ngày và nút ‹ › nằm ở dòng 0 của chính
- * ListView (xem ScheduleRemoteViewsFactory) nên tiêu đề + TKB luôn nạp chung một
- * dataset — không lệch pha trên launcher chậm (ColorOS) và không có khoảng trống trên.
- * Nút trong ListView dùng PendingIntent template + fill-in intent (quy định của collection).
+ * ListView + RemoteViewsService. Header nằm ngoài ListView để không cuộn theo.
+ * Chống lệch pha tiêu đề/danh sách trên launcher chậm (ColorOS): mỗi lần vẽ chỉ
+ * gọi MỘT updateAppWidget, và adapter đổi data URI nên ListView nạp lại trong
+ * cùng giao dịch đó — không có notifyAppWidgetViewDataChanged (giao dịch thứ hai
+ * từng bị ColorOS trễ ~1s).
  *
  * BUGS.md P1: một update lỗi không được làm trắng widget.
  */
@@ -59,9 +60,8 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         WidgetData.refreshSettings()
         for (id in appWidgetIds) {
             try {
+                // Một giao dịch duy nhất: tiêu đề + danh sách áp cùng lúc, không lệch pha.
                 appWidgetManager.updateAppWidget(id, buildViews(context, id))
-                // Nạp lại dataset cho ListView: tiêu đề ngày là dòng 0 nên đổi cùng lúc với TKB.
-                appWidgetManager.notifyAppWidgetViewDataChanged(id, R.id.period_list)
             } catch (e: Exception) {
                 android.util.Log.e("TKBWidget", "widget update failed", e)
                 appWidgetManager.updateAppWidget(id, RemoteViews(context.packageName, R.layout.schedule_widget))
@@ -76,10 +76,15 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             WidgetState.materialColorMode,
             WidgetState.materialCustomColor,
             WidgetState.minimalTheme,
+            WidgetState.glassMode,
         )
         views.setImageViewResource(R.id.widget_bg_image, theme.backgroundRes)
+        // Màu CUSTOM dùng lớp tint riêng: ẩn/hiện thay vì xoá filter (RemoteViews không set null được).
         if (theme.bgColor != null) {
-            views.setInt(R.id.widget_bg_image, "setColorFilter", theme.bgColor)
+            views.setViewVisibility(R.id.widget_bg_tint, android.view.View.VISIBLE)
+            views.setInt(R.id.widget_bg_tint, "setColorFilter", theme.bgColor)
+        } else {
+            views.setViewVisibility(R.id.widget_bg_tint, android.view.View.GONE)
         }
 
         // shortcut: alpha qua setFloat(View.setAlpha), máy cũ giữ nền đặc.
@@ -87,23 +92,33 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             views.setFloat(R.id.root, "setAlpha", WidgetState.backgroundAlpha / 100f)
         }
 
+        views.setTextViewText(R.id.row_day_title, WidgetState.displayTitle())
+        views.setTextColor(R.id.row_day_title, theme.titleColor)
+        views.setTextColor(R.id.btn_prev_day, theme.titleColor)
+        views.setTextColor(R.id.btn_next_day, theme.titleColor)
+        views.setContentDescription(R.id.btn_prev_day, "Ngày trước")
+        views.setContentDescription(R.id.btn_next_day, "Ngày sau")
+        views.setOnClickPendingIntent(R.id.btn_prev_day, shiftIntent(context, -1))
+        views.setOnClickPendingIntent(R.id.btn_next_day, shiftIntent(context, 1))
+
+        // data URI đổi mỗi lần vẽ: buộc ListView khởi tạo lại dataset trong cùng giao dịch
+        // updateAppWidget (không cần notifyAppWidgetViewDataChanged).
         val adapter = Intent(context, ScheduleRemoteViewsService::class.java).apply {
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-            // data khác nhau để mỗi widget instance có adapter riêng.
-            data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+            data = Uri.parse("slotly://widget/$widgetId/${System.nanoTime()}")
         }
         views.setRemoteAdapter(R.id.period_list, adapter)
-        // Template cho 2 nút ‹ › trong dòng tiêu đề; fill-in intent mang shift -1/+1.
-        views.setPendingIntentTemplate(R.id.period_list, dayTemplate(context))
         return views
     }
 
-    private fun dayTemplate(context: Context): PendingIntent =
+    private fun shiftIntent(context: Context, shift: Int): PendingIntent =
         PendingIntent.getBroadcast(
-            context, 1,
-            Intent(context, ScheduleWidgetProvider::class.java).setAction(ACTION_DAY_SHIFT),
-            // MUTABLE: hệ thống cần trộn fill-in intent của từng nút vào template.
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            context,
+            if (shift < 0) 10 else 11,
+            Intent(context, ScheduleWidgetProvider::class.java)
+                .setAction(ACTION_DAY_SHIFT)
+                .putExtra(EXTRA_DAY_SHIFT, shift),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
     companion object {

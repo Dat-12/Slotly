@@ -1,22 +1,25 @@
 package com.dtd.slotly.app
 
 import android.app.TimePickerDialog
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.view.View
-import com.dtd.slotly.R
 import android.os.Bundle
+import android.view.View
 import android.widget.LinearLayout
+import android.widget.CheckBox
 import android.widget.RadioButton
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.dtd.slotly.R
 import com.dtd.slotly.app.data.ScheduleRepository
+import com.dtd.slotly.app.ui.ColorWheelView
 import com.dtd.slotly.app.widget.ScheduleWidgetProvider
 import com.dtd.slotly.app.widget.WidgetScheduler
 import com.dtd.slotly.app.widget.WidgetStyle
 import com.dtd.slotly.app.widget.WidgetTheme
-import androidx.lifecycle.lifecycleScope
 import com.dtd.slotly.core.PeriodStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -30,9 +33,26 @@ class SettingsActivity : AppCompatActivity() {
 
     private val repo by lazy { ScheduleRepository(this) }
 
+    private lateinit var colorWheel: ColorWheelView
+    private lateinit var seekBrightness: SeekBar
+    private lateinit var colorPreview: View
+    private lateinit var textColorHex: TextView
+    private lateinit var materialPicker: View
+
+    private var currentStyle = WidgetStyle.GLASS
+
+    // true lúc nạp cài đặt: listener bị bắn do set programmatic, không được ghi DataStore.
+    private var binding = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
+
+        colorWheel = findViewById(R.id.color_wheel)
+        seekBrightness = findViewById(R.id.seek_brightness)
+        colorPreview = findViewById(R.id.color_preview)
+        textColorHex = findViewById(R.id.text_color_hex)
+        materialPicker = findViewById(R.id.material_picker)
 
         val cutoffSummary = findViewById<TextView>(R.id.text_cutoff)
         val firstSummary = findViewById<TextView>(R.id.text_first_period)
@@ -42,37 +62,6 @@ class SettingsActivity : AppCompatActivity() {
 
         fun hhmm(minute: Int) = String.format(Locale.US, "%02d:%02d", minute / 60, minute % 60)
 
-        lifecycleScope.launch {
-            (when (repo.educationLevelFlow.first()) {
-                1 -> R.id.radio_cap1
-                2 -> R.id.radio_cap2
-                else -> R.id.radio_cap3
-            }).let { findViewById<RadioButton>(it).isChecked = true }
-
-            val cutoff = repo.cutoffMinuteFlow.first()
-            val first = repo.firstPeriodMinuteFlow.first()
-            cutoffSummary.text = getString(R.string.settings_cutoff_value, hhmm(cutoff))
-            firstSummary.text = getString(R.string.settings_first_value, hhmm(first))
-
-            when (repo.widgetStyleFlow.first()) {
-                WidgetStyle.MATERIAL_YOU.name -> R.id.radio_material
-                WidgetStyle.MINIMAL.name -> R.id.radio_minimal
-                else -> R.id.radio_glass
-            }.let { findViewById<RadioButton>(it).isChecked = true }
-            applyStyleSections(
-                runCatching { WidgetStyle.valueOf(repo.widgetStyleFlow.first()) }
-                    .getOrDefault(WidgetStyle.MINIMAL)
-            )
-
-            val alpha = repo.backgroundAlphaFlow.first()
-            findViewById<SeekBar>(R.id.seek_alpha).progress = alpha
-            alphaLabel.text = getString(R.string.settings_alpha_value, alpha)
-            renderPreview(
-                runCatching { WidgetStyle.valueOf(repo.widgetStyleFlow.first()) }
-                    .getOrDefault(WidgetStyle.MINIMAL)
-            )
-        }
-
         // Cấp học: quyết định danh sách môn gợi ý khi nhập lịch (chip môn theo cấp).
         mapOf(
             R.id.radio_cap1 to 1,
@@ -80,7 +69,7 @@ class SettingsActivity : AppCompatActivity() {
             R.id.radio_cap3 to 3,
         ).forEach { (id, level) ->
             findViewById<RadioButton>(id).setOnCheckedChangeListener { _, checked ->
-                if (checked) lifecycleScope.launch { repo.setEducationLevel(level) }
+                if (checked && !binding) lifecycleScope.launch { repo.setEducationLevel(level) }
             }
         }
 
@@ -117,7 +106,7 @@ class SettingsActivity : AppCompatActivity() {
             R.id.radio_minimal to WidgetStyle.MINIMAL,
         ).forEach { (id, style) ->
             findViewById<RadioButton>(id).setOnCheckedChangeListener { _, checked ->
-                if (checked) lifecycleScope.launch {
+                if (checked && !binding) lifecycleScope.launch {
                     repo.setWidgetStyle(style.name)
                     applyStyleSections(style)
                     renderPreview(style)
@@ -136,6 +125,7 @@ class SettingsActivity : AppCompatActivity() {
 
             // Lưu khi thả tay để khỏi ghi DataStore liên tục lúc kéo.
             override fun onStopTrackingTouch(bar: SeekBar) {
+                if (binding) return
                 lifecycleScope.launch {
                     repo.setBackgroundAlpha(bar.progress)
                     ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
@@ -144,23 +134,55 @@ class SettingsActivity : AppCompatActivity() {
             }
         })
 
-        // Màu Material You: AUTO / CUSTOM (+ dải màu gợi ý khi CUSTOM).
+        // Màu Material You: AUTO / CUSTOM. CUSTOM hiện bảng chọn màu tròn ngay bên dưới.
         val materialAuto = findViewById<RadioButton>(R.id.radio_material_auto)
         val materialCustom = findViewById<RadioButton>(R.id.radio_material_custom)
-        val swatches = findViewById<LinearLayout>(R.id.material_colors)
         materialAuto.setOnCheckedChangeListener { _, checked ->
-            if (checked) lifecycleScope.launch {
+            if (!checked || binding) return@setOnCheckedChangeListener
+            updateMaterialPicker()
+            lifecycleScope.launch {
                 repo.setMaterialColorMode("AUTO")
                 renderPreview(WidgetStyle.MATERIAL_YOU)
                 ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
             }
         }
         materialCustom.setOnCheckedChangeListener { _, checked ->
-            swatches.visibility = if (checked) android.view.View.VISIBLE else android.view.View.GONE
-            if (checked) lifecycleScope.launch {
+            if (!checked || binding) return@setOnCheckedChangeListener
+            updateMaterialPicker()
+            lifecycleScope.launch {
                 repo.setMaterialColorMode("CUSTOM")
                 renderPreview(WidgetStyle.MATERIAL_YOU)
                 ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
+            }
+        }
+
+        // Bảng chọn màu tròn: đang kéo thì cập nhật preview, thả tay / thả thanh sáng mới lưu.
+        colorWheel.onChanging = { color -> if (!binding) updateColorUi(color) }
+        colorWheel.onPicked = { if (!binding) savePickedColor() }
+        seekBrightness.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser && !binding) updateColorUi(pickedColor())
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+
+            override fun onStopTrackingTouch(bar: SeekBar) {
+                if (!binding) savePickedColor()
+            }
+        })
+
+        // Glass: Transparent (như cũ) / Frosted (kính mờ) / Soft (liquid glass).
+        mapOf(
+            R.id.radio_glass_clear to "CLEAR",
+            R.id.radio_glass_frosted to "FROSTED",
+            R.id.radio_glass_soft to "SOFT",
+        ).forEach { (id, mode) ->
+            findViewById<RadioButton>(id).setOnCheckedChangeListener { _, checked ->
+                if (checked && !binding) lifecycleScope.launch {
+                    repo.setGlassMode(mode)
+                    renderPreview(WidgetStyle.GLASS)
+                    ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
+                }
             }
         }
 
@@ -170,7 +192,7 @@ class SettingsActivity : AppCompatActivity() {
             R.id.radio_minimal_black to "BLACK",
         ).forEach { (id, themeName) ->
             findViewById<RadioButton>(id).setOnCheckedChangeListener { _, checked ->
-                if (checked) lifecycleScope.launch {
+                if (checked && !binding) lifecycleScope.launch {
                     repo.setMinimalTheme(themeName)
                     renderPreview(WidgetStyle.MINIMAL)
                     ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
@@ -179,57 +201,104 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
+            (when (repo.educationLevelFlow.first()) {
+                1 -> R.id.radio_cap1
+                2 -> R.id.radio_cap2
+                else -> R.id.radio_cap3
+            }).let { findViewById<RadioButton>(it).isChecked = true }
+
+            val cutoff = repo.cutoffMinuteFlow.first()
+            val first = repo.firstPeriodMinuteFlow.first()
+            cutoffSummary.text = getString(R.string.settings_cutoff_value, hhmm(cutoff))
+            firstSummary.text = getString(R.string.settings_first_value, hhmm(first))
+
+            currentStyle = runCatching { WidgetStyle.valueOf(repo.widgetStyleFlow.first()) }
+                .getOrDefault(WidgetStyle.MINIMAL)
+            (when (currentStyle) {
+                WidgetStyle.MATERIAL_YOU -> R.id.radio_material
+                WidgetStyle.MINIMAL -> R.id.radio_minimal
+                else -> R.id.radio_glass
+            }).let { findViewById<RadioButton>(it).isChecked = true }
+            applyStyleSections(currentStyle)
+
+            val alpha = repo.backgroundAlphaFlow.first()
+            findViewById<SeekBar>(R.id.seek_alpha).progress = alpha
+            alphaLabel.text = getString(R.string.settings_alpha_value, alpha)
+
             val mode = repo.materialColorModeFlow.first()
             (if (mode == "CUSTOM") materialCustom else materialAuto).isChecked = true
-            if (runCatching { WidgetStyle.valueOf(repo.widgetStyleFlow.first()) }.getOrDefault(WidgetStyle.MINIMAL) == WidgetStyle.MATERIAL_YOU) {
-                swatches.visibility = if (mode == "CUSTOM") android.view.View.VISIBLE else android.view.View.GONE
-                renderSwatches(swatches, repo.materialCustomColorFlow.first())
-            }
+
+            val customColor = repo.materialCustomColorFlow.first()
+            colorWheel.setHueSat(customColor)
+            val hsv = FloatArray(3)
+            Color.colorToHSV(customColor, hsv)
+            seekBrightness.progress = (hsv[2] * 100).toInt().coerceIn(0, 100)
+            updateColorUi(customColor)
+            updateMaterialPicker()
 
             (if (repo.minimalThemeFlow.first() == "BLACK") R.id.radio_minimal_black else R.id.radio_minimal_white)
                 .let { findViewById<RadioButton>(it).isChecked = true }
+
+            (when (repo.glassModeFlow.first()) {
+                "FROSTED" -> R.id.radio_glass_frosted
+                "SOFT" -> R.id.radio_glass_soft
+                else -> R.id.radio_glass_clear
+            }).let { findViewById<RadioButton>(it).isChecked = true }
+
+            renderPreview(currentStyle)
+            binding = false
         }
     }
 
-    /** Tùy chọn màu chỉ hiện đúng kiểu widget đang chọn: Material You → màu M3, Minimal → trắng/đen. */
+    /** Tùy chọn màu chỉ hiện đúng kiểu widget đang chọn: Material You → màu M3, Minimal → trắng/đen, Glass → trong/mờ. */
     private fun applyStyleSections(style: WidgetStyle) {
+        currentStyle = style
         val show = { id: Int, visible: Boolean ->
             findViewById<View>(id).visibility = if (visible) View.VISIBLE else View.GONE
         }
         show(R.id.label_material_color, style == WidgetStyle.MATERIAL_YOU)
         show(R.id.group_material_color, style == WidgetStyle.MATERIAL_YOU)
-        show(R.id.material_colors, style == WidgetStyle.MATERIAL_YOU)
         show(R.id.label_minimal_theme, style == WidgetStyle.MINIMAL)
         show(R.id.group_minimal_theme, style == WidgetStyle.MINIMAL)
+        show(R.id.label_glass_mode, style == WidgetStyle.GLASS)
+        show(R.id.group_glass_mode, style == WidgetStyle.GLASS)
+        updateMaterialPicker()
     }
 
-    /** Dải màu gợi ý cho Material You tùy chỉnh: chạm là chọn + lưu ngay. */
-    private fun renderSwatches(container: LinearLayout, selectedColor: Int) {
-        container.removeAllViews()
-        // Palette M3: màu mặc định của Worker1 đứng đầu.
-        listOf(
-            0xFFD0BCFF, 0xFFCCC2DC, 0xFFEFB8C8, 0xFFB69DF8,
-            0xFF7D5260, 0xFF625B71, 0xFF98A2B3, 0xFF4A4458,
-        ).forEach { c ->
-            val color = c.toInt()
-            val view = View(this)
-            val gd = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(color)
-                if (color == selectedColor) setStroke(4, 0xFF49454F.toInt())
-            }
-            view.background = gd
-            view.layoutParams = LinearLayout.LayoutParams(64, 64).apply { marginEnd = 16 }
-            view.setOnClickListener {
-                lifecycleScope.launch {
-                    repo.setMaterialCustomColor(color)
-                    repo.setMaterialColorMode("CUSTOM")
-                    renderSwatches(container, color)
-                    renderPreview(WidgetStyle.MATERIAL_YOU)
-                    ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
-                }
-            }
-            container.addView(view)
+    /** Bảng chọn màu chỉ mở khi style = Material You và mode = Tùy chỉnh. */
+    private fun updateMaterialPicker() {
+        val custom = findViewById<RadioButton>(R.id.radio_material_custom).isChecked
+        materialPicker.visibility =
+            if (currentStyle == WidgetStyle.MATERIAL_YOU && custom) View.VISIBLE else View.GONE
+    }
+
+    /** Màu cuối cùng = hue/sat từ bánh xe + độ sáng từ SeekBar. */
+    private fun pickedColor(): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(colorWheel.hueSatColor(), hsv)
+        hsv[2] = seekBrightness.progress / 100f
+        return Color.HSVToColor(hsv)
+    }
+
+    private fun updateColorUi(color: Int) {
+        val density = resources.displayMetrics.density
+        val gd = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(color)
+            setStroke((2 * density).toInt(), Color.argb(90, 0, 0, 0))
+        }
+        colorPreview.background = gd
+        textColorHex.text = String.format(Locale.US, "#%06X", color and 0xFFFFFF)
+    }
+
+    private fun savePickedColor() {
+        val color = pickedColor()
+        updateColorUi(color)
+        lifecycleScope.launch {
+            repo.setMaterialCustomColor(color)
+            repo.setMaterialColorMode("CUSTOM")
+            renderPreview(WidgetStyle.MATERIAL_YOU)
+            ScheduleWidgetProvider.refreshAll(this@SettingsActivity)
         }
     }
 
@@ -244,11 +313,12 @@ class SettingsActivity : AppCompatActivity() {
             repo.materialColorModeFlow.first(),
             repo.materialCustomColorFlow.first(),
             repo.minimalThemeFlow.first(),
+            repo.glassModeFlow.first(),
         )
         val root = findViewById<LinearLayout>(R.id.preview_root)
         if (theme.bgColor != null) {
-            val gd = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+            val gd = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
                 cornerRadius = resources.displayMetrics.density * 16f
                 setColor(theme.bgColor)
             }
@@ -280,7 +350,7 @@ class SettingsActivity : AppCompatActivity() {
                 text = subject
                 setTextColor(theme.subjectColor)
             }
-            row.findViewById<TextView>(R.id.row_note).visibility = android.view.View.GONE
+            row.findViewById<TextView>(R.id.row_note).visibility = View.GONE
             row.findViewById<TextView>(R.id.row_state).apply {
                 when (status) {
                     PeriodStatus.DONE -> {

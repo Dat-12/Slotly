@@ -134,6 +134,43 @@
         </RadioGroup>
 
         <TextView
+            android:id="@+id/label_glass_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/settings_glass_mode_label"
+            android:textAppearance="?attr/textAppearanceSubtitle2"
+            android:textColor="?attr/colorOnSurface" />
+
+        <RadioGroup
+            android:id="@+id/group_glass_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/radio_glass_clear"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_glass_transparent" />
+
+            <RadioButton
+                android:id="@+id/radio_glass_frosted"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_glass_frosted" />
+
+            <RadioButton
+                android:id="@+id/radio_glass_soft"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_glass_soft" />
+        </RadioGroup>
+
+        <TextView
             android:id="@+id/label_material_color"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -165,11 +202,45 @@
         </RadioGroup>
 
         <LinearLayout
-            android:id="@+id/material_colors"
+            android:id="@+id/material_picker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal" />
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.dtd.slotly.app.ui.ColorWheelView
+                android:id="@+id/color_wheel"
+                android:layout_width="match_parent"
+                android:layout_height="220dp" />
+
+            <SeekBar
+                android:id="@+id/seek_brightness"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:max="100" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/color_preview"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp" />
+
+                <TextView
+                    android:id="@+id/text_color_hex"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:textAppearance="?attr/textAppearanceBody1" />
+            </LinearLayout>
+        </LinearLayout>
 
         <TextView
             android:id="@+id/label_minimal_theme"
